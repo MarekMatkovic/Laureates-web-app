@@ -1,0 +1,225 @@
+openapi: 3.0.0
+info:
+  title: "Zadanie 2"
+  version: "1.0.0"
+  contact:
+    email: "support@example.com"
+servers:
+  - url: "https://node81.webte.fei.stuba.sk/Z1/cv2"  # Upravte podľa vašej adresy
+
+paths:
+  /laureates:
+    get:
+      tags:
+        - laureates
+      summary: "Získanie zoznamu nositeľov Nobelových cien"
+      description: "Vráti zoznam nositeľov s možnosťou filtrovania podľa pohlavia, roka narodenia a organizácie."
+      parameters:
+        - name: gender
+          in: query
+          schema:
+            type: string
+          description: "Filter podľa pohlavia (gender)."
+        - name: birth
+          in: query
+          schema:
+            type: string
+          description: "Filter podľa roku narodenia (birth)."
+        - name: organization
+          in: query
+          schema:
+            type: string
+          description: "Filter podľa organizácie."
+      responses:
+        '200':
+          description: "Zoznam nositeľov"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Laureate"
+        '400':
+          description: "Chybný požiadavok"
+
+    post:
+      tags:
+        - laureates
+      summary: "Pridanie nového nositeľa"
+      description: "Vloží nového nositeľa do databázy, vrátane ocenení (ak sú zadané)."
+      requestBody:
+        description: "Údaje o nositeľovi a prípadne oceneniach"
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LaureateInput"
+      responses:
+        '201':
+          description: "Nositeľ úspešne pridaný"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Osoba úspešne pridaná"
+                  data:
+                    $ref: "#/components/schemas/Laureate"
+                  prizes:
+                    type: array
+                    items:
+                      type: integer
+        '400':
+          description: "Chyba pri vkladaní do databázy"
+
+  /laureates/{id}:
+    get:
+      tags:
+        - laureates
+      summary: "Získanie detailu nositeľa"
+      parameters:
+        - $ref: "#/components/parameters/LaureateId"
+      responses:
+        '200':
+          description: "Detail nositeľa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Laureate"
+        '404':
+          description: "Nositeľ nebol nájdený"
+
+    put:
+      tags:
+        - laureates
+      summary: "Aktualizácia nositeľa"
+      parameters:
+        - $ref: "#/components/parameters/LaureateId"
+      requestBody:
+        description: "Údaje o nositeľovi, ktoré sa majú aktualizovať"
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LaureateInput"
+      responses:
+        '200':
+          description: "Nositeľ úspešne aktualizovaný"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Aktualizované úspešne"
+                  data:
+                    $ref: "#/components/schemas/Laureate"
+        '400':
+          description: "Chyba pri aktualizácii"
+        '404':
+          description: "Nositeľ nebol nájdený"
+
+    delete:
+      tags:
+        - laureates
+      summary: "Vymazanie nositeľa"
+      parameters:
+        - $ref: "#/components/parameters/LaureateId"
+      responses:
+        '200':
+          description: "Nositeľ úspešne vymazaný"
+        '404':
+          description: "Nositeľ nebol nájdený"
+
+components:
+  parameters:
+    LaureateId:
+      name: id
+      in: path
+      required: true
+      description: "ID nositeľa"
+      schema:
+        type: integer
+
+  schemas:
+    Laureate:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        fullname:
+          type: string
+          example: "John Doe"
+        organization:
+          type: string
+          example: "Example Organization"
+        sex:
+          type: string
+          example: "M"
+        birth_year:
+          type: integer
+          example: 1950
+        death_year:
+          type: integer
+          nullable: true
+          example: 2020
+        country_name:
+          type: string
+          example: "Slovakia"
+
+    PrizeInput:
+      type: object
+      properties:
+        year:
+          type: integer
+          example: 2020
+        category:
+          type: string
+          example: "Literatúra"
+        contribution_sk:
+          type: string
+          example: "Príspevok v SK"
+        contribution_en:
+          type: string
+          example: "Contribution in EN"
+        language_sk:
+          type: string
+          example: "Slovenčina"
+        language_en:
+          type: string
+          example: "English"
+        genre_sk:
+          type: string
+          example: "Romantika"
+        genre_en:
+          type: string
+          example: "Romance"
+
+    LaureateInput:
+      type: object
+      properties:
+        fullname:
+          type: string
+          example: "John Doe"
+        organization:
+          type: string
+          example: "Example Organization"
+        sex:
+          type: string
+          example: "M"
+        birth_year:
+          type: integer
+          example: 1950
+        death_year:
+          type: integer
+          nullable: true
+          example: 2020
+        prizes:
+          type: array
+          description: "Pole ocenení, ktoré sa majú priradiť k nositeľovi"
+          items:
+            $ref: "#/components/schemas/PrizeInput"
